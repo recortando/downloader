@@ -1,0 +1,75 @@
+{
+  "$schema": "https://raw.githubusercontent.com/electron-userland/electron-builder/master/packages/app-builder-lib/scheme.json",
+  "appId": "com.recortando.latera.downloader",
+  "productName": "LATERA Downloader",
+  "copyright": "Copyright © 2026 Recortando AI",
+  "directories": {
+    "output": "release",
+    "buildResources": "public"
+  },
+  "files": [
+    "main.js",
+    "src/**/*",
+    "public/**/*",
+    "package.json"
+  ],
+  "asar": false,
+  "win": {
+    "target": [
+      {
+        "target": "nsis",
+        "arch": [
+          "x64"
+        ]
+      }
+    ],
+    "icon": "public/icon.ico",
+    "artifactName": "LATERA-Downloader-Setup-${version}-${arch}.${ext}"
+  },
+  "nsis": {
+    "oneClick": false,
+    "allowToChangeInstallationDirectory": true,
+    "createDesktopShortcut": true,
+    "createStartMenuShortcut": true,
+    "shortcutName": "LATERA Downloader"
+  },
+  "linux": {
+    "target": [
+      {
+        "target": "deb",
+        "arch": [
+          "x64"
+        ]
+      },
+      {
+        "target": "AppImage",
+        "arch": [
+          "x64"
+        ]
+      }
+    ],
+    "icon": "public/icon.png",
+    "category": "Utility",
+    "maintainer": "Recortando AI <contact@recortando.com>",
+    "artifactName": "${name}_${version}_${arch}.${ext}"
+  },
+  "deb": {
+    "priority": "optional"
+  },
+  "mac": {
+    "category": "public.app-category.utilities",
+    "target": [
+      {
+        "target": "dmg",
+        "arch": [
+          "x64",
+          "arm64"
+        ]
+      }
+    ],
+    "icon": "public/icon.png",
+    "gatekeeperAssess": false,
+    "hardenedRuntime": false,
+    "artifactName": "LATERA-Downloader-${version}-${arch}.${ext}"
+  }
+}

@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LATERA Downloader — Instagram, X & LeakGallery</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-container">
+    <!-- Header -->
+    <header class="app-header">
+      <div class="header-left">
+        <div class="logo-icon">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+        </div>
+        <div>
+          <h1>LATERA Downloader</h1>
+          <p class="subtitle">Instagram, X & LeakGallery</p>
+        </div>
+      </div>
+      <div class="status-badge" id="appStatus">
+        <span class="status-dot"></span>
+        <span id="statusText">Pronto</span>
+      </div>
+    </header>
+
+    <main class="app-main">
+      <!-- Seletor de Plataforma -->
+      <nav class="platform-tabs" id="platformTabs">
+        <button type="button" class="platform-tab-btn active" data-tab="instagram">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+            <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+            <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+          </svg>
+          <span>Instagram</span>
+        </button>
+        <button type="button" class="platform-tab-btn" data-tab="x">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor">
+            <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"></path>
+          </svg>
+          <span>X (Twitter)</span>
+        </button>
+        <button type="button" class="platform-tab-btn" data-tab="leakgallery">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+            <circle cx="8.5" cy="8.5" r="1.5"></circle>
+            <polyline points="21 15 16 10 5 21"></polyline>
+          </svg>
+          <span>LeakGallery</span>
+        </button>
+      </nav>
+
+      <!-- ==================== ABA 1: INSTAGRAM ==================== -->
+      <div id="instagramTabContent" class="tab-panel active">
+        <section class="card cookie-section">
+          <div class="card-header-toggle" id="cookieHeaderToggle">
+            <div class="card-title">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+              </svg>
+              <span>Sessão Instagram</span>
+              <span class="cookie-status-pill" id="cookieStatusPill">Verificando...</span>
+            </div>
+            <button class="btn btn-sm btn-subtle" id="toggleCookieBtn">Configurar</button>
+          </div>
+
+          <div class="cookie-body" id="cookieBody" style="display: none;">
+            <div class="form-group">
+              <textarea
+                id="cookieInput"
+                rows="2"
+                placeholder="sessionid=...; ds_user_id=...; csrftoken=..."
+                spellcheck="false"
+              ></textarea>
+            </div>
+            <div class="cookie-actions">
+              <button id="saveCookieBtn" class="btn btn-primary btn-sm">Salvar</button>
+              <button id="clearCookieBtn" class="btn btn-secondary btn-sm">Limpar</button>
+              <button id="helpCookieBtn" class="btn btn-subtle btn-sm">Ajuda</button>
+              <span id="cookieValidationMsg" class="validation-msg"></span>
+            </div>
+
+            <div id="cookieHelpBox" class="help-box" style="display: none;">
+              <strong>Obter cookie:</strong> Abra o Instagram → <code>F12</code> → <strong>Application → Cookies</strong> → copie <code>sessionid</code>.
+            </div>
+          </div>
+        </section>
+
+        <section class="card config-section">
+          <div class="form-group">
+            <label for="urlInput">Perfis ou URLs (separados por vírgula)</label>
+            <div class="input-with-button">
+              <input
+                type="text"
+                id="urlInput"
+                placeholder="@usuario1, usuario2, https://instagram.com/usuario3/reels/"
+                spellcheck="false"
+                autocomplete="off"
+              />
+              <button id="pasteBtn" class="btn btn-secondary">Colar</button>
+            </div>
+            <small class="hint" id="formattedUrlHint"></small>
+          </div>
+
+          <div class="form-group">
+            <label for="folderInput">Pasta de destino</label>
+            <div class="input-with-button">
+              <input type="text" id="folderInput" readonly />
+              <button id="selectFolderBtn" class="btn btn-secondary">Escolher</button>
+              <button id="openFolderBtn" class="btn btn-icon" title="Abrir pasta">
+                <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2" fill="none">
+                  <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+                  <polyline points="15 3 21 3 21 9"></polyline>
+                  <line x1="10" y1="14" x2="21" y2="3"></line>
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="form-group media-type-group">
+            <label>Mídia</label>
+            <div class="media-type-chips" id="mediaTypeChips">
+              <button type="button" class="media-chip active" data-type="all">
+                <span class="chip-label">Tudo</span>
+              </button>
+              <button type="button" class="media-chip" data-type="video">
+                <span class="chip-label">Vídeos</span>
+              </button>
+              <button type="button" class="media-chip" data-type="image">
+                <span class="chip-label">Imagens</span>
+              </button>
+            </div>
+            <small class="hint" id="mediaTypeHint" style="display: none;"></small>
+          </div>
+
+          <div class="outlier-settings-panel">
+            <div class="setting-col">
+              <label for="multiplierInput">Multiplicador mínimo</label>
+              <div class="multiplier-input-wrap">
+                <input type="number" id="multiplierInput" min="1.0" max="50" step="0.1" value="2.0" />
+                <span class="unit">x média</span>
+              </div>
+              <div class="preset-chips">
+                <button class="chip active" data-val="2.0">2.0x</button>
+                <button class="chip" data-val="2.5">2.5x</button>
+                <button class="chip" data-val="3.0">3.0x</button>
+                <button class="chip" data-val="4.0">4.0x</button>
+                <button class="chip" data-val="5.0">5.0x</button>
+                <button class="chip" data-val="10.0">10x</button>
+              </div>
+            </div>
+
+            <div class="setting-col">
+              <label for="maxReelsInput">Limite por perfil (0 = todos)</label>
+              <input type="number" id="maxReelsInput" min="0" step="10" value="0" />
+            </div>
+
+            <div class="setting-col">
+              <label for="minViewsInput">Views mínimas</label>
+              <input type="number" id="minViewsInput" min="0" step="1000" value="0" />
+            </div>
+          </div>
+
+          <details class="advanced-options">
+            <summary>Opções avançadas</summary>
+            <div class="options-grid">
+              <div class="option-item">
+                <label for="scrollTimeoutInput">Espera por rolagem (ms)</label>
+                <input type="number" id="scrollTimeoutInput" min="3000" max="25000" step="500" value="7500" />
+              </div>
+              <div class="option-item">
+                <label for="concurrencyInput">Downloads simultâneos</label>
+                <input type="number" id="concurrencyInput" min="1" max="6" value="2" />
+              </div>
+              <div class="option-item checkbox-item">
+                <label>
+                  <input type="checkbox" id="showBrowserCheckbox" />
+                  Exibir navegador
+                </label>
+              </div>
+            </div>
+          </details>
+
+          <div class="action-buttons">
+            <button id="startScanBtn" class="btn btn-primary btn-lg">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2">
+                <polygon points="5 3 19 12 5 21 5 3"></polygon>
+              </svg>
+              Analisar
+            </button>
+
+            <button id="stopAnalyzeBtn" class="btn btn-warning btn-lg" disabled>
+              Parar e Analisar
+            </button>
+
+            <button id="cancelBtn" class="btn btn-danger btn-lg" disabled>
+              Cancelar
+            </button>
+          </div>
+        </section>
+
+        <section class="stats-grid" id="statsGrid">
+          <div class="stat-card">
+            <div class="stat-label" id="statScannedLabel">Coletados</div>
+            <div class="stat-value" id="statTotalScanned">0</div>
+            <div class="stat-sub" id="statProfilesSub">0 perfis</div>
+          </div>
+          <div class="stat-card highlight-blue">
+            <div class="stat-label" id="statMeanLabel">Média base</div>
+            <div class="stat-value" id="statMeanViews">0</div>
+            <div class="stat-sub" id="statMeanSub">views</div>
+          </div>
+          <div class="stat-card highlight-purple">
+            <div class="stat-label" id="statThresholdLabel">Corte</div>
+            <div class="stat-value" id="statThresholdVal">≥ 2.0x</div>
+            <div class="stat-sub">multiplicador</div>
+          </div>
+          <div class="stat-card highlight-gold">
+            <div class="stat-label">Filtrados</div>
+            <div class="stat-value" id="statOutliersCount">0</div>
+            <div class="stat-sub" id="statTopMultiplierSub">Maior: 0x</div>
+          </div>
+        </section>
+
+        <section class="card outliers-section" id="outliersSection" style="display: none;">
+          <div class="section-header-row">
+            <div>
+              <h2>Resultados (Maior → Menor)</h2>
+            </div>
+
+            <div class="header-right-controls">
+              <div class="gallery-media-filter-bar">
+                <button class="btn btn-sm btn-subtle media-tab-btn active" data-type="all">Todas</button>
+                <button class="btn btn-sm btn-subtle media-tab-btn" data-type="video">Vídeos</button>
+                <button class="btn btn-sm btn-subtle media-tab-btn" data-type="image">Imagens</button>
+              </div>
+
+              <div class="multiplier-filter-bar">
+                <label for="liveMultiplierFilter">≥</label>
+                <input type="number" id="liveMultiplierFilter" min="1.0" max="50" step="0.1" value="2.0" />
+                <span>x</span>
+              </div>
+
+              <div class="outlier-quick-select">
+                <button class="btn btn-sm btn-subtle select-filter-btn active" data-filter="all">Todos</button>
+                <button class="btn btn-sm btn-subtle select-filter-btn" data-filter="top3">Top 3</button>
+                <button class="btn btn-sm btn-subtle select-filter-btn" data-filter="top5">Top 5</button>
+                <button class="btn btn-sm btn-subtle select-filter-btn" data-filter="top10">Top 10</button>
+                <button class="btn btn-sm btn-subtle" id="deselectAllBtn">Limpar</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="outliers-grid" id="outliersContainer"></div>
+
+          <div class="download-action-bar">
+            <div class="selection-summary">
+              <span id="selectedCountText">0 selecionadas</span>
+            </div>
+            <div class="mass-download-buttons">
+              <button id="downloadFilteredBtn" class="btn btn-secondary btn-lg">
+                Baixar Filtrados (≥ <span id="btnFilteredVal">2.0</span>x)
+              </button>
+              <button id="startDownloadBtn" class="btn btn-download-special btn-lg">
+                <span id="downloadBtnText">Baixar Selecionados</span>
+              </button>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- ==================== ABA 2: X (TWITTER) ==================== -->
+      <div id="xTabContent" class="tab-panel" style="display: none;">
+        <section class="card cookie-section">
+          <div class="card-header-toggle" id="xCookieHeaderToggle">
+            <div class="card-title">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+              </svg>
+              <span>Sessão X (Twitter)</span>
+              <span class="cookie-status-pill" id="xCookieStatusPill">Verificando...</span>
+            </div>
+            <button class="btn btn-sm btn-subtle" id="xToggleCookieBtn">Configurar</button>
+          </div>
+
+          <div class="cookie-body" id="xCookieBody" style="display: none;">
+            <div class="form-group">
+              <textarea
+                id="xCookieInput"
+                rows="2"
+                placeholder="auth_token=...; ct0=..."
+                spellcheck="false"
+              ></textarea>
+            </div>
+            <div class="cookie-actions">
+              <button id="xSaveCookieBtn" class="btn btn-primary btn-sm">Salvar</button>
+              <button id="xClearCookieBtn" class="btn btn-secondary btn-sm">Limpar</button>
+              <button id="xHelpCookieBtn" class="btn btn-subtle btn-sm">Ajuda</button>
+              <span id="xCookieValidationMsg" class="validation-msg"></span>
+            </div>
+
+            <div id="xCookieHelpBox" class="help-box" style="display: none;">
+              <strong>Obter cookie:</strong> Abra <a href="https://x.com" target="_blank">x.com</a> → <code>F12</code> → <strong>Application → Cookies</strong> → copie <code>auth_token</code> e <code>ct0</code>.
+            </div>
+          </div>
+        </section>
+
+        <section class="card config-section">
+          <div class="form-group">
+            <label for="xUrlInput">Perfis ou URLs (separados por vírgula)</label>
+            <div class="input-with-button">
+              <input
+                type="text"
+                id="xUrlInput"
+                placeholder="@usuario, https://x.com/usuario?sort=popular"
+                spellcheck="false"
+                autocomplete="off"
+              />
+              <button id="xPasteBtn" class="btn btn-secondary">Colar</button>
+            </div>
+            <div class="x-sort-option">
+              <label class="x-checkbox-label">
+                <input type="checkbox" id="xSortPopularCheckbox" checked />
+                <span>Ordenar por populares (<code>?sort=popular</code>)</span>
+              </label>
+              <small class="hint" id="xFormattedUrlHint"></small>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="xFolderInput">Pasta de destino</label>
+            <div class="input-with-button">
+              <input type="text" id="xFolderInput" readonly />
+              <button id="xSelectFolderBtn" class="btn btn-secondary">Escolher</button>
+              <button id="xOpenFolderBtn" class="btn btn-icon" title="Abrir pasta">
+                <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2" fill="none">
+                  <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+                  <polyline points="15 3 21 3 21 9"></polyline>
+                  <line x1="10" y1="14" x2="21" y2="3"></line>
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="form-group media-type-group">
+            <label>Mídia</label>
+            <div class="media-type-chips" id="xMediaTypeChips">
+              <button type="button" class="media-chip x-media-chip active" data-type="all">
+                <span class="chip-label">Tudo</span>
+              </button>
+              <button type="button" class="media-chip x-media-chip" data-type="video">
+                <span class="chip-label">Vídeos</span>
+              </button>
+              <button type="button" class="media-chip x-media-chip" data-type="image">
+                <span class="chip-label">Imagens</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="x-settings-panel">
+            <div class="setting-col">
+              <label for="xMaxPostsInput">Limite de posts (0 = todos)</label>
+              <input type="number" id="xMaxPostsInput" min="0" step="10" value="0" />
+            </div>
+          </div>
+
+          <details class="advanced-options">
+            <summary>Opções avançadas</summary>
+            <div class="options-grid">
+              <div class="option-item">
+                <label for="xScrollTimeoutInput">Espera por rolagem (ms)</label>
+                <input type="number" id="xScrollTimeoutInput" min="3000" max="25000" step="500" value="6000" />
+              </div>
+              <div class="option-item">
+                <label for="xConcurrencyInput">Downloads simultâneos</label>
+                <input type="number" id="xConcurrencyInput" min="1" max="6" value="2" />
+              </div>
+              <div class="option-item checkbox-item">
+                <label>
+                  <input type="checkbox" id="xShowBrowserCheckbox" />
+                  Exibir navegador
+                </label>
+              </div>
+            </div>
+          </details>
+
+          <div class="action-buttons">
+            <button id="xStartScanBtn" class="btn btn-primary btn-lg">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2">
+                <polygon points="5 3 19 12 5 21 5 3"></polygon>
+              </svg>
+              Buscar Mídias
+            </button>
+
+            <button id="xStopAnalyzeBtn" class="btn btn-warning btn-lg" disabled>
+              Parar e Exibir
+            </button>
+
+            <button id="xCancelBtn" class="btn btn-danger btn-lg" disabled>
+              Cancelar
+            </button>
+          </div>
+        </section>
+
+        <section class="stats-grid" id="xStatsGrid">
+          <div class="stat-card">
+            <div class="stat-label">Coletados</div>
+            <div class="stat-value" id="xStatTotal">0</div>
+            <div class="stat-sub" id="xStatProfilesSub">0 perfis</div>
+          </div>
+          <div class="stat-card highlight-blue">
+            <div class="stat-label">Vídeos</div>
+            <div class="stat-value" id="xStatVideos">0</div>
+            <div class="stat-sub">MP4</div>
+          </div>
+          <div class="stat-card highlight-purple">
+            <div class="stat-label">Imagens</div>
+            <div class="stat-value" id="xStatImages">0</div>
+            <div class="stat-sub">fotos</div>
+          </div>
+          <div class="stat-card highlight-gold">
+            <div class="stat-label">Ordenação</div>
+            <div class="stat-value" id="xStatSortMode">Popular</div>
+            <div class="stat-sub" id="xStatSortSub">?sort=popular</div>
+          </div>
+        </section>
+
+        <section class="card outliers-section" id="xResultsSection" style="display: none;">
+          <div class="section-header-row">
+            <div>
+              <h2>Resultados do X</h2>
+            </div>
+
+            <div class="header-right-controls">
+              <div class="gallery-media-filter-bar">
+                <button class="btn btn-sm btn-subtle x-media-tab-btn active" data-type="all">Todas</button>
+                <button class="btn btn-sm btn-subtle x-media-tab-btn" data-type="video">Vídeos</button>
+                <button class="btn btn-sm btn-subtle x-media-tab-btn" data-type="image">Imagens</button>
+              </div>
+
+              <div class="outlier-quick-select">
+                <button class="btn btn-sm btn-subtle x-select-filter-btn active" data-filter="all">Todos</button>
+                <button class="btn btn-sm btn-subtle x-select-filter-btn" data-filter="top5">Top 5</button>
+                <button class="btn btn-sm btn-subtle x-select-filter-btn" data-filter="top10">Top 10</button>
+                <button class="btn btn-sm btn-subtle x-select-filter-btn" data-filter="top20">Top 20</button>
+                <button class="btn btn-sm btn-subtle" id="xDeselectAllBtn">Limpar</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="outliers-grid" id="xResultsContainer"></div>
+
+          <div class="download-action-bar">
+            <div class="selection-summary">
+              <span id="xSelectedCountText">0 selecionadas</span>
+            </div>
+            <div class="mass-download-buttons">
+              <button id="xDownloadAllBtn" class="btn btn-secondary btn-lg">
+                Baixar Todos (<span id="xBtnTotalCount">0</span>)
+              </button>
+              <button id="xStartDownloadBtn" class="btn btn-download-special btn-lg">
+                <span>Baixar Selecionados</span>
+              </button>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- ==================== ABA 3: LEAKGALLERY ==================== -->
+      <div id="leakgalleryTabContent" class="tab-panel" style="display: none;">
+        <section class="card config-section">
+          <div class="form-group">
+            <label for="lgUrlInput">Link do Perfil ou Álbum</label>
+            <div class="input-with-button">
+              <input
+                type="text"
+                id="lgUrlInput"
+                placeholder="https://leakgallery.com/usuario"
+                spellcheck="false"
+                autocomplete="off"
+              />
+              <button id="lgPasteBtn" class="btn btn-secondary">Colar</button>
+            </div>
+            <small class="hint url-preview" id="lgUrlPreview" style="display: none;"></small>
+          </div>
+
+          <div class="form-group">
+            <label for="lgFolderInput">Pasta de destino</label>
+            <div class="input-with-button">
+              <input type="text" id="lgFolderInput" readonly />
+              <button id="lgSelectFolderBtn" class="btn btn-secondary">Escolher</button>
+              <button id="lgOpenFolderBtn" class="btn btn-icon" title="Abrir pasta">
+                <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2" fill="none">
+                  <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+                  <polyline points="15 3 21 3 21 9"></polyline>
+                  <line x1="10" y1="14" x2="21" y2="3"></line>
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="lg-filters-grid">
+            <div class="option-item">
+              <label for="lgMediaTypeSelect">Mídia</label>
+              <select id="lgMediaTypeSelect">
+                <option value="All">Tudo (Fotos e Vídeos)</option>
+                <option value="Photos">Só Fotos</option>
+                <option value="Videos">Só Vídeos</option>
+              </select>
+            </div>
+            <div class="option-item">
+              <label for="lgSortOrderSelect">Ordenação</label>
+              <select id="lgSortOrderSelect">
+                <option value="default">Mais recentes</option>
+                <option value="MostViewed">Mais vistos (MostViewed)</option>
+              </select>
+            </div>
+            <div class="option-item">
+              <label for="lgMaxItemsInput">Limite (0 = todos)</label>
+              <input type="number" id="lgMaxItemsInput" min="0" value="0" />
+            </div>
+          </div>
+
+          <details class="advanced-options">
+            <summary>Opções avançadas</summary>
+            <div class="options-grid">
+              <div class="option-item">
+                <label for="lgClickDelayInput">Intervalo entre cliques (ms)</label>
+                <input type="number" id="lgClickDelayInput" min="500" step="100" value="1800" />
+              </div>
+              <div class="option-item">
+                <label for="lgConcurrencyInput">Downloads simultâneos</label>
+                <input type="number" id="lgConcurrencyInput" min="1" max="12" value="4" />
+              </div>
+              <div class="option-item checkbox-item">
+                <label>
+                  <input type="checkbox" id="lgShowBrowserCheckbox" />
+                  Exibir navegador
+                </label>
+              </div>
+            </div>
+          </details>
+
+          <div class="action-buttons">
+            <button id="lgStartBtn" class="btn btn-primary btn-lg">
+              <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2.2" fill="none">
+                <polygon points="5 3 19 12 5 21 5 3"></polygon>
+              </svg>
+              Iniciar Download
+            </button>
+            <button id="lgCancelBtn" class="btn btn-danger btn-lg" disabled>
+              Parar
+            </button>
+          </div>
+        </section>
+
+        <section class="stats-grid lg-stats-grid">
+          <div class="stat-card">
+            <div class="stat-label">Encontrados</div>
+            <div class="stat-value" id="lgStatTotal">0</div>
+          </div>
+          <div class="stat-card highlight-blue">
+            <div class="stat-label">Vídeos</div>
+            <div class="stat-value" id="lgStatVideos">0</div>
+          </div>
+          <div class="stat-card highlight-purple">
+            <div class="stat-label">Imagens</div>
+            <div class="stat-value" id="lgStatImages">0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Baixados</div>
+            <div class="stat-value text-green" id="lgStatDownloaded">0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Erros</div>
+            <div class="stat-value text-red" id="lgStatErrors">0</div>
+          </div>
+        </section>
+      </div>
+
+      <!-- Progresso de Downloads -->
+      <section class="card progress-section" id="downloadProgressSection" style="display: none;">
+        <div class="progress-header">
+          <span class="progress-title">Progresso</span>
+          <span class="progress-percent" id="overallPercentText">0% (0 / 0)</span>
+        </div>
+        <div class="progress-bar-bg">
+          <div class="progress-bar-fill" id="overallProgressBar" style="width: 0%"></div>
+        </div>
+
+        <div class="current-item-info">
+          <div class="current-item-name" id="currentItemName">Aguardando...</div>
+          <div class="current-item-speed" id="itemSpeedText">--</div>
+        </div>
+        <div class="progress-bar-bg small">
+          <div class="progress-bar-fill item-fill" id="itemProgressBar" style="width: 0%"></div>
+        </div>
+      </section>
+
+      <!-- Terminal de Logs -->
+      <section class="card terminal-section">
+        <div class="terminal-header">
+          <div class="terminal-title">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="4 17 10 11 4 5"></polyline>
+              <line x1="12" y1="19" x2="20" y2="19"></line>
+            </svg>
+            <span>Logs</span>
+          </div>
+          <button id="clearLogsBtn" class="btn btn-subtle btn-sm">Limpar</button>
+        </div>
+        <div class="terminal-content" id="logsTerminal"></div>
+      </section>
+    </main>
+  </div>
+
+  <script src="renderer.js"></script>
+  <script src="x-renderer.js"></script>
+  <script src="leakgallery-renderer.js"></script>
+</body>
+</html>
